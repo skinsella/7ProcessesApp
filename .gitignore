@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+
+# Data cache
+data/cache/*.parquet
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# R legacy (keep for history)
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+packrat/lib*/
+
+# Credentials
+.env
+rsconnect/
+
+# Streamlit
+.streamlit/secrets.toml

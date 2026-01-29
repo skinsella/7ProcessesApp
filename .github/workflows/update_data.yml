@@ -1,0 +1,49 @@
+name: Weekly Data Update
+
+on:
+  schedule:
+    # Every Sunday at 02:00 UTC
+    - cron: '0 2 * * 0'
+  workflow_dispatch: # Allow manual trigger
+
+permissions:
+  contents: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install pandas numpy requests pyarrow
+
+      - name: Refresh cached data
+        run: |
+          python -c "
+          import sys
+          sys.path.insert(0, '.')
+          from data.fetcher import load_all_data
+          load_all_data(force=True)
+          print('Data refresh complete.')
+          "
+
+      - name: Commit updated cache
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add data/cache/
+          if git diff --cached --quiet; then
+            echo "No data changes to commit."
+          else
+            git commit -m "chore: weekly data refresh [automated]"
+            git push
+          fi
